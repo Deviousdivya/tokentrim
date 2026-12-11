@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import CopyLink from "@/components/CopyLink";
 import LeadForm from "@/components/LeadForm";
 import LeverChart from "@/components/LeverChart";
+import SpotCheck from "@/components/SpotCheck";
 import { evaluateWorkload, ASSUMPTIONS } from "@/lib/engine";
 import { usd, num } from "@/lib/format";
 import { MODEL_BY_ID } from "@/lib/models";
@@ -107,6 +108,9 @@ export default async function ReportPage({ params }: Props) {
               {l.warnings.map((w) => <div className="msg warn" key={w}>{w}</div>)}
               {(cur.unverified || rec.unverified) && (
                 <div className="msg warn">One of these prices could not be confirmed on the provider’s official page. Treat this line as approximate.</div>
+              )}
+              {l.recommendedModelId !== l.currentModelId && (
+                <SpotCheck currentId={cur.id} recommendedId={rec.id} currentName={cur.name} recommendedName={rec.name} />
               )}
               <div className="scroll">
                 <table>

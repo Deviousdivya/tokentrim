@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MODELS, PROVIDERS } from "@/lib/models";
+import { MAX_CSV_BYTES, parseUsageCsv } from "@/lib/csv";
 import type { IntakeField } from "@/lib/intake";
 import {
   MAX_LINES,
@@ -108,6 +109,22 @@ export default function WorkloadForm() {
     }
   }
 
+  async function importCsv(file: File | undefined) {
+    if (!file) return;
+    setNotice(null);
+    if (file.size > MAX_CSV_BYTES) {
+      setNotice({ kind: "warn", text: "That file is too large (max 1 MB)." });
+      return;
+    }
+    const result = parseUsageCsv(await file.text());
+    if (!result.ok) {
+      setNotice({ kind: "warn", text: result.message });
+      return;
+    }
+    setLines(result.lines.map((l) => ({ ...l, key: newLine().key })));
+    setNotice({ kind: "ok", text: "Imported from your usage file, assuming it covers one month. Task, quality, caching and batch shares are our defaults (marked inferred): please review them." });
+  }
+
   async function calculate(e: React.FormEvent) {
     e.preventDefault();
     setNotice(null);
@@ -161,6 +178,10 @@ export default function WorkloadForm() {
             Use an example
           </button>
           <span className="muted">{text.length}/{MAX_INTAKE_CHARS}. We never calculate from the AI’s guess: you review everything first.</span>
+        </div>
+        <div style={{ marginTop: 12 }}>
+          <label htmlFor="csv">Or import a usage CSV exported from the OpenAI or Anthropic console (read in your browser, never uploaded)</label>
+          <input id="csv" type="file" accept=".csv,text/csv" onChange={(e) => importCsv(e.target.files?.[0])} />
         </div>
         <div aria-live="polite">
           {notice && <div className={`msg ${notice.kind === "ok" ? "" : notice.kind}`}>{notice.text}</div>}

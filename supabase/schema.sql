@@ -33,3 +33,6 @@ begin
   return new_v;
 end $$;
 revoke execute on function bump_counter(text, numeric) from public, anon, authenticated;
+
+-- Price-change alerts (bonus): savings figure at the last email, compared by the daily job.
+alter table leads add column if not exists last_savings numeric;

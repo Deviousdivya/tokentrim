@@ -34,6 +34,25 @@ vercel login
 vercel --prod        # then add the variables above in the project settings and redeploy
 ```
 
+## For the reviewer: paid keys are NOT included
+The author has no paid API access, so **no paid key is committed or deployed**. Everything that needs one is switched off until you add it, and the app tells users so. Without any keys, the full manual flow still works: form, cost engine, results page, share link and share card, CSV import and the embeddable widget.
+
+| To enable | Add this in Vercel → Settings → Environment Variables, then redeploy | Cost |
+|---|---|---|
+| Plain-English intake (the required AI feature) and the live spot-check | `ANTHROPIC_API_KEY` (spend is capped by `LLM_DAILY_CAP_USD`, default $2, hard-clamped to $5) | Paid, **reviewer supplies** |
+| Real lead storage, shareable short ids, price-alert baselines | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` after running `supabase/schema.sql` | Free tier is enough, **reviewer supplies** |
+| Transactional report email and price-change alert emails | `RESEND_API_KEY` and `RESEND_FROM` (a verified sender; Resend's test sender only delivers to the account owner) | Free tier, **reviewer supplies** |
+| Daily price-change job (`vercel.json` cron) | `CRON_SECRET` (any random string) | Free |
+
+Spot-check runs Anthropic models only, because it uses the single Anthropic key; comparing other providers would need their keys too.
+
+## Bonus features
+- **Usage CSV import:** upload an OpenAI or Anthropic usage export on the home page; columns are matched by name, aggregated per model, and shown for review (all non-imported fields are marked inferred). Parsed in the browser.
+- **Live spot-check:** on any line with a recommended swap, paste one prompt and see both models' answers. 3 per IP per day, 1,500 chars, 300 output tokens, counted against the daily spend cap. Needs `ANTHROPIC_API_KEY`.
+- **Price-change alerts:** `/api/cron/price-check` (daily via Vercel Cron) re-runs saved reports against the current price table and emails leads whose savings moved ≥10% and ≥$10/month. Needs Supabase and Resend.
+- **Embeddable widget:** `<script src="https://tokentrim-beta.vercel.app/embed.js" async></script>` drops a quick-check calculator into any page (iframe of `/embed`, the only frameable route).
+- **Launch post:** [LAUNCH_POST.md](LAUNCH_POST.md).
+
 ## Where things are
 | | |
 |---|---|
@@ -51,4 +70,4 @@ vercel --prod        # then add the variables above in the project settings and 
 5. **Works with no database.** Without Supabase, report URLs are self-contained (base64 of the workload). Trade-off: long URLs and no lead storage until a database is configured, in exchange for zero-setup local runs and graceful degradation if the DB is down.
 
 ## Status and known gaps
-Core MVP is implemented. Not done, by design or lack of data: customer conversations, demo video/screenshots, per-model benchmark scores (tiers are size-class judgment, see MODEL_TIERS.md), verified open-weight and Gemini Flash-Lite prices, bonus features, and a Lighthouse run on the deployed URL.
+Core MVP and all five bonus items are implemented. Lighthouse mobile on the deployed URL (2026-12-11): home 89 / 100 / 96 (performance / accessibility / best-practices), report page 86–93 / 100 / 100 across three runs. Not done: the three real customer conversations (must be real, so they are left to the author), demo video and screenshots, per-model benchmark scores (tiers are size-class judgment, see MODEL_TIERS.md), and official-page confirmation of the open-weight prices.

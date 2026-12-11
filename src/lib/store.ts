@@ -87,3 +87,29 @@ export async function saveLead(lead: Lead): Promise<boolean> {
   });
   return res.ok;
 }
+
+export interface AlertRow {
+  id: number;
+  email: string;
+  report_id: string;
+  last_savings: number | null;
+}
+
+/** Leads who asked for the report or price alerts; used by the daily price-change job. */
+export async function listAlertLeads(limit = 500): Promise<AlertRow[]> {
+  if (!dbConfigured()) return [];
+  const res = await fetch(
+    `${url()}/rest/v1/leads?intent=in.(save,price_alert)&select=id,email,report_id,last_savings&order=id.asc&limit=${limit}`,
+    { headers: headers(), cache: "no-store" },
+  );
+  return res.ok ? ((await res.json()) as AlertRow[]) : [];
+}
+
+export async function setLastSavings(id: number, value: number): Promise<void> {
+  if (!dbConfigured()) return;
+  await fetch(`${url()}/rest/v1/leads?id=eq.${id}`, {
+    method: "PATCH",
+    headers: headers({ prefer: "return=minimal" }),
+    body: JSON.stringify({ last_savings: value }),
+  });
+}

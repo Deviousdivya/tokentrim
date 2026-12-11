@@ -28,4 +28,10 @@ Run everything: `npm test` (Vitest). CI also runs `npm run lint`, `npm run typec
 | maps free-text model names to known models deterministically | `resolveModelHint` |
 | validates workloads and lead honeypot | request schemas |
 
-Total: 18 tests.
+## `tests/csv.test.ts` — usage CSV import (2)
+| Test | Covers |
+|---|---|
+| aggregates rows per model into average tokens per request | OpenAI/Anthropic-style export parsing |
+| rejects a CSV without the needed columns | error path |
+
+Total: 20 tests.
