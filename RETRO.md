@@ -1,0 +1,24 @@
+# Retro
+
+> Written honestly from what has actually happened so far. Sections marked **TODO (author)** need the author's own experience: they cannot be written truthfully until it has happened. Each answer must end up 150–400 words.
+
+## 1. The hardest bug
+The bug that cost the most time was the dynamic Open Graph image silently failing. The share page rendered fine, the meta tags pointed at the right image URL, but requesting the image returned an empty reply and the server log said only "failed to pipe response". I first suspected the route itself (the async `params` change in Next 16) and the base URL used in the metadata, because those are the usual culprits. Both were fine: the page metadata was correct and the image route was registered.
+
+The useful clue was that the error came from inside the bundled image renderer, not from Next's routing. The renderer (Satori) implements only a subset of CSS and has a strict rule: any `div` with more than one child must be `display: flex`. My "$1,600/mo → $22/mo (-99%)" line was written as several JSX expressions side by side, which React turns into several text nodes. Collapsing that line into one template string fixed it, and I confirmed by requesting the PNG and opening it. The lesson I kept: when a library fails with an opaque error, shrink the input until it works and bisect, rather than guessing at the framework. I also now render the OG image from the same `evaluateWorkload()` function as the page so a mismatch between the two is impossible.
+
+## 2. A decision I reversed
+I started planning to ship open-weight Llama on Groq with confirmed prices like every other row, since the brief requires an open-weight model from a hosted provider and says every price must trace to an official page. When I fetched Groq's models page it listed Llama 3.1 8B and 3.3 70B as "Contact sales", the marketing pricing page had no table, and Together's pricing page had no Llama inference prices at all.
+
+My first instinct was to drop the open-weight row, which would have failed a hard requirement. My second was to quietly use prices I remembered. I reversed both: the models stay in, the prices are stored with an `unverified: true` flag, PRICING_SOURCES.md says plainly that they are unconfirmed estimates, and the report page shows a warning on any line whose current or recommended model carries such a price. The engineering cost was one boolean and one UI warning; the benefit is that the tool never presents a guessed price as fact, which matters more to the audience than a tidy table. The open task is to get a real quote or a confirmed page before launch.
+
+## 3. How the intake prompt evolved
+**TODO (author).** The AI intake has been built and unit-tested against hand-written model outputs, but it has not yet been run against a real API key, so there is no real failing input to report and none will be invented here. After running it, record: the exact input that broke the first version (good candidates: "a nightly job that tags 200k tickets", where "200k per night" must become 6M/month only if the user says nightly; or a description with two models in one sentence), what the model returned, and what you changed in `INTAKE_SYSTEM_PROMPT` or `parseIntake`. The design decisions already made, to build on: the model is told to return `null` rather than guess, code fills defaults and flags them as inferred, and model names are resolved by a deterministic map.
+
+## 4. How I used AI coding tools
+The whole project was built in Claude Code (Anthropic's CLI agent) in an editor session, with web-fetch subagents to read the providers' official pricing pages in parallel. I used it for scaffolding, the engine and its tests, the UI, and first drafts of the documents. I did not trust it with: facts (every price comes from a fetched official page and unconfirmed ones are flagged), the customer conversations (these must be real and are left as a template), build-log dates, and self-ratings.
+
+Two times it was wrong and got caught. First, my own test assumed that a tiny Ministral workload could not be downgraded; the test failed because the engine correctly found a cheaper Llama 8B, so the test, not the engine, was wrong, and I rewrote it to assert the real property (savings under $1, verdict "efficient"). Second, the pricing subagents sometimes reported figures from truncated or summarised page text (Gemini's page was cut off, and its Flash-Lite price came from a summarised section); I treated that as untrusted, flagged the row as unverified and recorded it in PRICING_SOURCES.md. **TODO (author):** add any other cases from your own days of work, and say which parts of the code you read line by line.
+
+## 5. Self-rating
+**TODO (author).** Rate yourself 1–10 on discipline, code quality, design sense, problem-solving and product thinking with one honest sentence each. These are your judgments; they are not filled in for you.
