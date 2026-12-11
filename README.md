@@ -2,7 +2,7 @@
 
 TokenTrim tells an engineer or founder how much of their LLM API bill is waste. Describe your workload (or just type it in plain English), and it shows what you spend today, which cheaper models meet your quality bar, and what prompt caching, batch pricing, routing and Meterline's committed capacity would add, with a shareable report and link preview. Built for the engineering lead who just got asked "why is the OpenAI bill growing?". Meterline is a fictional company created for an assignment.
 
-**Live:** DEPLOYED_URL_PLACEHOLDER &nbsp;|&nbsp; **Demo video:** _TODO (author): add link_
+**Live:** https://tokentrim-beta.vercel.app &nbsp;|&nbsp; **Demo video:** _TODO (author): add link_
 
 ## Screenshots
 _TODO (author): add 3+ screenshots to `docs/` and link them here: home with AI intake, results page with headline numbers and lever chart, share card (OG image)._
