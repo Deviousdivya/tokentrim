@@ -20,7 +20,7 @@ Source: https://platform.claude.com/docs/en/about-claude/pricing — checked 202
 Source: https://aistudio.google.com/docs/pricing (redirect target of ai.google.dev/gemini-api/docs/pricing) — checked 2026-12-11.
 - gemini-4-carbon (flagship): input $4.00 / output $20.00 — context cache read $0.20 — batch 50%
 - gemini-3.8-flash (mid): input $0.75 / output $3.75 until 2026-12-31, then $1.50 / $7.50 — cache read $0.075. **We use the current promotional price**; the report notes the 1 Jan 2027 increase.
-- gemini-3.5-flash-lite (smallest): input $0.30 / output $2.50 — cache read $0.03 — **UNVERIFIED**: this row was read from a machine-summarised part of a truncated fetch; re-check against the page.
+- gemini-3.5-flash-lite (smallest): input $0.30 / output $2.50 — cache read $0.03 — **PARTLY VERIFIED**: input/output ($0.30 / $2.50) also appear on Google's own model page https://deepmind.google/models/gemini/flash-lite/ and several price trackers (checked 2026-12-11); the cache and batch figures come from a single third-party source, so re-check them on the official pricing page.
 - Context-cache storage fees ($/1M tokens/hour) are not modelled.
 
 ## Mistral
@@ -37,7 +37,7 @@ Source: https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-11
 - DeepSeek lists only two current models, so there is no third tier. No batch API listed.
 
 ## Open-weight (Llama on Groq)
-Source: https://console.groq.com/docs/models — checked 2026-12-11. The page lists Llama 3.1 8B and 3.3 70B as "Contact sales", and https://www.together.ai/pricing had no Llama inference prices. **All three prices below are UNVERIFIED estimates** (from earlier public Groq list prices) and must be replaced with a quote or a confirmed page before launch.
+Source: https://console.groq.com/docs/models — checked 2026-12-11. The page lists Llama 3.1 8B and 3.3 70B as "Contact sales", and https://www.together.ai/pricing had no Llama inference prices. **All three prices below are UNVERIFIED by an official page.** Third-party trackers (e.g. https://www.cloudzero.com/blog/groq-pricing/, https://computeprices.com/providers/groq/models/llama-3-3-70b, checked 2026-12-11) agree on 70B $0.59/$0.79 and 8B $0.05/$0.08; no tracker was found for Llama 4 Maverick on Groq, so that row is an estimate. Replace with a quote or an official page before launch.
 - llama-4-maverick: $0.20 / $0.60 — UNVERIFIED
 - llama-3.3-70b-versatile: $0.59 / $0.79 — UNVERIFIED
 - llama-3.1-8b-instant: $0.05 / $0.08 — UNVERIFIED
